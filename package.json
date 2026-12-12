@@ -1,0 +1,10 @@
+{
+  "name": "net-salary-egypt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "حاسبة الراتب الصافي في مصر",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

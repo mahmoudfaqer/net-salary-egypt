@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة الراتب الصافي في مصر — التأمينات وضريبة كسب العمل</title>
+<meta name="description" content="حاسبة مجانية تحوّل الراتب الإجمالي إلى الصافي في مصر: حصة العامل في التأمينات الاجتماعية، وضريبة كسب العمل بالشرائح الرسمية، مع مصدر كل رقم وتاريخ سريانه.">
+<meta name="theme-color" content="#f7f2ea">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <p class="eyebrow">حاسبة · مصر</p>
+    <h1>الراتب الصافي</h1>
+    <p class="lede">اكتب راتبك الإجمالي، وشوف التأمينات وضريبة كسب العمل بياخدوا كام، والرقم اللي بيوصلك في إيدك. كل نسبة هنا لها نص قانوني ومصدر مكتوب تحت.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="input-label">
+    <label class="field-label" id="input-label" for="gross">الراتب الإجمالي في الشهر</label>
+    <div class="field">
+      <input id="gross" name="gross" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
+             value="12,000" aria-describedby="field-help">
+      <span class="unit">جنيه</span>
+    </div>
+    <p class="field-help" id="field-help">قبل أي خصم. لو الراتب بيتغير من شهر لشهر، حط المتوسط.</p>
+
+    <div class="chips" role="group" aria-label="أرقام سريعة">
+      <button type="button" class="chip" data-amount="5000">5,000</button>
+      <button type="button" class="chip" data-amount="10000">10,000</button>
+      <button type="button" class="chip" data-amount="20000">20,000</button>
+      <button type="button" class="chip" data-amount="35000">35,000</button>
+    </div>
+
+    <div class="options">
+      <div class="option-group">
+        <span class="option-label" id="year-label">القواعد السارية</span>
+        <div class="segmented" role="group" aria-labelledby="year-label">
+          <button type="button" class="seg" data-year="2026" aria-pressed="true">2026</button>
+          <button type="button" class="seg" data-year="2027" aria-pressed="false">2027</button>
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="martyrs">
+        <span>خصم صندوق الشهداء 0.05%</span>
+      </label>
+    </div>
+    <p class="option-note" id="year-note"></p>
+    <noscript>
+      <p class="option-note">الحاسبة محتاجة JavaScript شغال في المتصفح. الحساب نفسه بيتم عندك، مفيش بيانات بتتبعت.</p>
+    </noscript>
+  </section>
+
+  <section class="hero" aria-live="polite">
+    <p class="hero-label">الصافي في الشهر</p>
+    <p class="hero-number" id="net"><span class="num" dir="ltr"><span class="int">0</span><span class="frac">.00</span></span><span class="cur">جنيه</span></p>
+    <p class="hero-sub" id="hero-sub"></p>
+  </section>
+
+  <section class="block" aria-labelledby="breakdown-h">
+    <h2 id="breakdown-h">من الإجمالي للصافي</h2>
+    <dl class="lines" id="lines">
+      <div class="line">
+        <dt>الراتب الإجمالي</dt>
+        <dd id="l-gross">—</dd>
+      </div>
+      <div class="line">
+        <dt>التأمينات الاجتماعية<span class="hint" id="l-ins-hint"></span></dt>
+        <dd id="l-ins">—</dd>
+      </div>
+      <div class="line">
+        <dt>ضريبة كسب العمل<span class="hint" id="l-tax-hint"></span></dt>
+        <dd id="l-tax">—</dd>
+      </div>
+      <div class="line" id="l-martyr-row" hidden>
+        <dt>صندوق الشهداء<span class="hint">0.05% من الراتب، المادة 8 من قانون 16 لسنة 2018</span></dt>
+        <dd id="l-martyr">—</dd>
+      </div>
+      <div class="line total">
+        <dt>الصافي</dt>
+        <dd id="l-net">—</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="block" aria-labelledby="annual-h">
+    <h2 id="annual-h">الحساب السنوي</h2>
+    <p class="block-intro">القانون بيحسب الضريبة على دخل السنة كلها، والشهر بياخد واحد على 12 منها.</p>
+    <dl class="lines compact" id="annual">
+      <div class="line"><dt>الإجمالي السنوي</dt><dd id="a-gross">—</dd></div>
+      <div class="line"><dt>التأمينات السنوية</dt><dd id="a-ins">—</dd></div>
+      <div class="line"><dt>الإعفاء الشخصي<span class="hint">المادة 13 من قانون 91 لسنة 2005</span></dt><dd id="a-exempt">—</dd></div>
+      <div class="line"><dt>الوعاء الخاضع للضريبة<span class="hint" id="a-base-hint"></span></dt><dd id="a-base">—</dd></div>
+      <div class="line total"><dt>الضريبة السنوية</dt><dd id="a-tax">—</dd></div>
+    </dl>
+  </section>
+
+  <section class="block" aria-labelledby="bands-h">
+    <h2 id="bands-h">الضريبة شريحة شريحة</h2>
+    <p class="block-intro" id="bands-intro"></p>
+    <div class="table-wrap">
+      <table class="bands">
+        <caption class="sr-only">شرائح ضريبة كسب العمل المطبقة على الوعاء السنوي</caption>
+        <thead>
+          <tr>
+            <th scope="col">الشريحة</th>
+            <th scope="col" class="n">السعر</th>
+            <th scope="col" class="n">المبلغ الخاضع</th>
+            <th scope="col" class="n">الضريبة</th>
+          </tr>
+        </thead>
+        <tbody id="bands-body"></tbody>
+      </table>
+    </div>
+    <p class="band-note" id="band-note" hidden></p>
+  </section>
+
+  <section class="block" aria-labelledby="notes-h">
+    <h2 id="notes-h">قبل ما تعتمد على الرقم</h2>
+    <ul class="notes">
+      <li>الحساب بيفترض إن الراتب كله خاضع للتأمينات. لو جزء منه بدلات غير خاضعة (زي بدل انتقال أو موبايل)، التأمينات الفعلية أقل والصافي يزيد شوية.</li>
+      <li>التأمينات بتتحسب على أجر الاشتراك، مش على الراتب كله: الحد الأقصى 16,700 جنيه شهريًا في 2026، والحد الأدنى 2,700 جنيه. اللي فوق الحد الأقصى مفيش عليه اشتراكات إلزامية.</li>
+      <li>الحساب على 12 شهر بنفس الراتب. المكافآت والحوافز المتغيرة وأي دخل تاني بتتسوّى في التسوية السنوية في يناير.</li>
+      <li>لو الوعاء السنوي عدّى 600,000 جنيه، القانون بيسقّط الشرائح الأقل عن الدخل كله، مش عن الزيادة بس. يعني ضريبة اللي وعيه 600,010 أعلى من ضريبة 600,000 بحوالي 4,000 جنيه. ده نص المادة 8، مش خطأ في الحساب. والحاسبة بتحدد العمود بالوعاء السنوي بعد التأمينات والإعفاء.</li>
+      <li>الأرقام بالجنيه، لأقرب قرش. جهة العمل ممكن تقرّب لرقم صحيح، فقسيمة المرتب تفرق معاك قروش.</li>
+      <li>الحاسبة للموظفين الخاضعين لقانون العمل. أصحاب الأعمال والعاملين بالخارج ليهم شرائح دخل اشتراك مختلفة، وأصحاب المهن الحرة ليهم قواعد ضريبية تانية.</li>
+    </ul>
+  </section>
+
+  <section class="block" aria-labelledby="sources-h">
+    <h2 id="sources-h">المصادر</h2>
+    <ol class="sources">
+      <li>
+        <span class="src-title">شرائح ضريبة الدخل</span>
+        المادة 8 من قانون الضريبة على الدخل رقم 91 لسنة 2005، كما استبدلتها المادة الأولى من قانون 7 لسنة 2024 (الجريدة الرسمية، العدد 7 مكرر «أ»، 21 فبراير 2024). تُطبَّق على المرتبات من أول مارس 2024.
+        <a href="https://www.eta.gov.eg/sites/default/files/2024-03/law_no.7-2024.pdf" rel="noopener">نص القانون على موقع مصلحة الضرائب المصرية</a>
+      </li>
+      <li>
+        <span class="src-title">الإعفاء الشخصي 20,000 جنيه</span>
+        المادة 13 بند 1 من قانون 91 لسنة 2005، كما استبدلتها المادة الأولى من قانون 7 لسنة 2024.
+        <a href="https://eta.gov.eg/ar/node/1382" rel="noopener">شرح مصلحة الضرائب لطريقة حساب ضريبة المرتبات</a>
+      </li>
+      <li>
+        <span class="src-title">حصة العامل في التأمينات 11%</span>
+        قانون التأمينات الاجتماعية والمعاشات رقم 148 لسنة 2019: 9% تأمين شيخوخة وعجز ووفاة (المادة 19)، و1% مكافأة (المادة 36)، و1% تأمين مرض (المادة 70). الإجمالي 11% من أجر الاشتراك.
+        <a href="https://www.nosi.gov.eg/ar/Lists/NOSILibrary/2-12-2019%20%D9%83%D8%AA%D8%A7%D8%A8%20%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF.pdf" rel="noopener">نص القانون على موقع الهيئة القومية للتأمين الاجتماعي</a>
+      </li>
+      <li>
+        <span class="src-title">حدود أجر الاشتراك في 2026</span>
+        إعلان الهيئة القومية للتأمين الاجتماعي بتاريخ 30 نوفمبر 2025: الحد الأدنى 2,700 جنيه والحد الأقصى 16,700 جنيه شهريًا، سارية من 1 يناير 2026.
+        <a href="https://www.nosi.gov.eg/ar/News/Pages/2025-11-30.aspx" rel="noopener">بيان الهيئة</a>
+      </li>
+      <li>
+        <span class="src-title">قواعد 2027</span>
+        المادة 19 من قانون 148 لسنة 2019 تزيد نسبة تأمين الشيخوخة نقطة مئوية كل سبع سنوات تُقسم مناصفة، فترتفع حصة العامل إلى 11.5% من 1 يناير 2027. والحدود 3,200 و19,300 جنيه محسوبة بقاعدة المادة 53 من اللائحة التنفيذية (قرار رئيس الوزراء 2437 لسنة 2021): زيادة 15% في أول يناير من كل عام ثم جبر لأقرب مائة جنيه. إعلان الهيئة السنوي لسنة 2027 لم يكن قد صدر وقت نشر الصفحة.
+      </li>
+      <li>
+        <span class="src-title">مساهمة صندوق الشهداء 0.05%</span>
+        المادة 8 بند 1 من قانون إنشاء صندوق تكريم شهداء ومصابي العمليات رقم 16 لسنة 2018: تُخصم شهريًا من راتب العاملين لدى الأشخاص الاعتراضية الخاصة الخاضعين لقانون العمل، عدا العمالة غير المنتظمة واليومية. اختيارية هنا لأن بعض جهات العمل لا تخصمها.
+        <a href="https://alhasswalawfirm.com/law-library/law-16-2018" rel="noopener">نص القانون</a>
+      </li>
+    </ol>
+    <p class="sources-note">آخر مراجعة للقواعد: 12 ديسمبر 2026. لو صدر تعديل بعد التاريخ ده، الأرقام هنا تحتاج تحديث.</p>
+  </section>
+
+  <footer class="footer">
+    <p>الحساب بيتم جوّه متصفحك. مفيش بيانات بتتبعت ولا بتتخزن، ومفيش تسجيل دخول.</p>
+  </footer>
+
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
