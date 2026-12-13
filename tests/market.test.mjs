@@ -59,6 +59,7 @@ test('summarize بيحسب الصافي بالحاسبة ويجمع العائل
   const summary = summarize(rows, netOf);
 
   assert.equal(summary.count, 3);
+  assert.equal(summary.netCount, 1);
   assert.equal(summary.companies, 3);
   assert.equal(summary.lastDate, '2026-12-13');
   assert.deepEqual(summary.sources, ['Wuzzuf']);

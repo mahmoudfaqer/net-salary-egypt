@@ -154,6 +154,7 @@ export function summarize(rows, netOf) {
   return {
     rows: usable,
     count: usable.length,
+    netCount: usable.filter((item) => item.gross === null).length,
     points: points.sort((a, b) => a.gross - b.gross),
     families: familyRows,
     topFamilies: familyRows.slice(0, 5),

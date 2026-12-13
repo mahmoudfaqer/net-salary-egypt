@@ -706,6 +706,20 @@ table.bands tr.zero td { color: var(--ink-2); }
   color: var(--ink-3);
 }
 
+.market-method {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.market-method:empty { display: none; }
+
 .market-table {
   margin: 26px 0 0;
   border-top: 1px solid var(--rule);

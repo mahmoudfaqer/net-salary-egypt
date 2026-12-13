@@ -266,6 +266,22 @@ function renderTable(summary) {
   }
 }
 
+function renderMethod(summary) {
+  const box = document.getElementById('market-method');
+  if (!box) return;
+  box.textContent = '';
+  box.append(
+    document.createTextNode(
+      'طريقة الحساب: الوسيط بيتحسب على منتصف المدى اللي الإعلان كاتبه، يعني إعلان من '
+      + money(10000) + ' لـ ' + money(35000) + ' بيدخل بـ ' + money(22500) + '. '
+    ),
+    document.createTextNode(
+      nf0.format(summary.netCount) + ' سطور من ' + nf0.format(summary.count)
+      + ' مكتوب عليها «صافي» في الإعلان نفسه، والباقي إجمالي والحاسبة هي اللي بتحوّله.'
+    ),
+  );
+}
+
 function renderCaveat(summary) {
   const updated = document.getElementById('market-updated');
   if (updated) {
@@ -301,6 +317,7 @@ async function main() {
     renderStats(summary);
     renderFamilies(summary);
     renderChart(summary);
+    renderMethod(summary);
     renderTable(summary);
     renderCaveat(summary);
     section.dataset.state = 'ready';
