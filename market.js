@@ -109,9 +109,15 @@ function renderChart(summary) {
   if (!host) return;
   host.textContent = '';
 
-  const W = 720;
-  const H = 400;
-  const pad = { top: 44, right: 22, bottom: 56, left: 76 };
+  // على الموبايل الرسمة بتاخد عرض أقل، فبنكبّر الوحدات عشان الأرقام تفضل مقروءة
+  const narrow = window.matchMedia('(max-width: 560px)').matches;
+  const W = narrow ? 420 : 720;
+  const H = narrow ? 360 : 400;
+  const pad = narrow
+    ? { top: 34, right: 12, bottom: 50, left: 62 }
+    : { top: 44, right: 22, bottom: 56, left: 76 };
+  const xStep = narrow ? 40000 : 40000;
+  const yStep = 20000;
 
   const maxGross = Math.max(40000, ...summary.points.map((p) => p.gross));
   const maxNet = Math.max(40000, ...summary.points.map((p) => p.net));
@@ -137,7 +143,7 @@ function renderChart(summary) {
   svg.append(title, desc);
 
   // شبكة أفقية ورأسية بأرقام لاتينية
-  const step = 20000;
+  const step = yStep;
   for (let value = 0; value <= yMax; value += step) {
     svg.append(svgEl('line', {
       x1: pad.left, x2: W - pad.right, y1: y(value), y2: y(value), class: 'chart-grid',
@@ -148,7 +154,7 @@ function renderChart(summary) {
     label.textContent = nf0.format(value);
     svg.append(label);
   }
-  for (let value = 0; value <= xMax; value += step * 2) {
+  for (let value = 0; value <= xMax; value += xStep) {
     svg.append(svgEl('line', {
       x1: x(value), x2: x(value), y1: pad.top, y2: H - pad.bottom, class: 'chart-grid',
     }));
@@ -203,7 +209,7 @@ function renderChart(summary) {
     y: 0,
     class: 'chart-label',
     'text-anchor': 'middle',
-    transform: 'translate(16 ' + (pad.top + H - pad.bottom) / 2 + ') rotate(-90)',
+    transform: 'translate(' + (narrow ? 14 : 16) + ' ' + (pad.top + H - pad.bottom) / 2 + ') rotate(-90)',
   });
   yLabel.textContent = 'الصافي شهريًا (جنيه)';
   svg.append(xLabel, yLabel);
@@ -268,6 +274,15 @@ function renderCaveat(summary) {
   }
 }
 
+let latestSummary = null;
+let resizeTimer = 0;
+
+window.addEventListener('resize', () => {
+  if (!latestSummary) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => renderChart(latestSummary), 150);
+});
+
 async function main() {
   const section = document.getElementById('market');
   if (!section) return;
@@ -279,6 +294,8 @@ async function main() {
     const summary = summarize(rows, netOf);
 
     if (summary.count === 0) throw new Error('مفيش سطور');
+
+    latestSummary = summary;
 
     renderStats(summary);
     renderFamilies(summary);

@@ -688,7 +688,7 @@ table.bands tr.zero td { color: var(--ink-2); }
 
 .chart-tick {
   fill: var(--ink-3);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   direction: ltr;
 }
