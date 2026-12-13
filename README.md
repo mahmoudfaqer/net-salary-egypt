@@ -1,6 +1,6 @@
 # حاسبة الراتب الصافي في مصر
 
-A free, no-login web calculator that turns an Egyptian employee's gross monthly salary into the net amount after social insurance and salary income tax. Every rate on the page carries its legal source and effective date. Runs entirely in the browser: no accounts, no analytics, no data collected.
+A free, no-login web calculator that turns an Egyptian employee's gross monthly salary into the net amount after social insurance and salary income tax. Every rate on the page carries its legal source and effective date. Next to it, a «السوق» section lists advertised salaries from real Egyptian job postings, each with its link and the date it was collected. Runs entirely in the browser: no accounts, no analytics, no data collected.
 
 **Live:** https://mahmoudfaqer.github.io/net-salary-egypt/
 
@@ -40,6 +40,50 @@ npm test          # أو: node --test tests/*.test.mjs
 
 الاختبارات تثبّت الحساب على حالات محسوبة باليد: 2,500 و5,000 و10,000 و25,000 و55,000 و150,000 جنيه، وحدود الأعمدة (600,000 و800,000 و900,000 و1,200,000)، وحالة 2027، وتقريب الوعاء، ومساهمة الشهداء.
 
+## بيانات السوق
+
+جنب الحاسبة قسم «السوق»: عينة من إعلانات وظايف مصرية معلنة، كل سطر منها فيه رقم مرتب مكتوب في الإعلان نفسه. الملف `data/market.csv`، وكل رقم إجمالي فيه بيتحول لصافي بدالة الحاسبة نفسها (`compute`)، عشان الصافي اللي على الصفحة يبقى نفس اللي الحاسبة بتطلعه.
+
+**دي عينة من إعلانات وظايف معلنة، مش متوسط السوق المصري.** الجملة دي مكتوبة على الصفحة، ومقصود إنها تفضل مكتوبة.
+
+### الأعمدة
+
+| العمود | معناه |
+| --- | --- |
+| `date_collected` | تاريخ فتح الإعلان وقراءة الرقم، بصيغة `YYYY-MM-DD` |
+| `source` | اسم الموقع اللي الإعلان عليه |
+| `url` | لينك الإعلان نفسه |
+| `company` | اسم الشركة زي ما هو مكتوب في الإعلان |
+| `title` | المسمى الوظيفي زي ما هو مكتوب |
+| `city` | المدينة زي ما هي مكتوبة |
+| `years_experience` | أقل عدد سنين خبرة مطلوب، فاضي لو الإعلان مش محدد |
+| `salary_from` / `salary_to` | أقل وأعلى رقم في الإعلان بالجنيه |
+| `salary_type` | `gross` لو الإعلان قال الرقم إجمالي أو ما قالش، و`net` لو قال صافي بالحرف |
+| `period` | `monthly` أو `annual` |
+| `notes` | نص الرقم زي ما هو مكتوب في الإعلان، ونوع العمل (مكتب/أونلاين/هجين) |
+
+### قواعد الإدخال
+
+- مفيش سطر من غير لينك وتاريخ.
+- مفيش رقم مخترع. لو الإعلان بيقول «يُحدد بعد المقابلة» أو «Confidential» من غير رقم، السطر مبيتضافش.
+- `net` بس لما الإعلان يقول صافي. أي رقم تاني `gross`.
+- مفيش أي بيانات شخصية في الملف: لا أسماء، لا إيميلات، لا تليفونات.
+- التكرار بيتشال: نفس اللينك، أو نفس الشركة بنفس المسمى ونفس الرقم. وأقصى ٣ سطور من نفس الشركة، عشان شركة واحدة منزّلة عشر إعلانات متكررة ما تتحولش لنص العينة.
+
+### المراجعة الآلية
+
+`scripts/validate_market.py` بيشتغل مع كل تحديث للملف (`.github/workflows/market-validate.yml`)، وبيفشل ويقول رقم السطر لو فيه:
+
+- لينك فاضي أو مش http/https، أو لينك مكرر.
+- تاريخ بصيغة غلط، أو تاريخ في المستقبل، أو تاريخ فاضي.
+- رقم مرتب أقل من 2,000 أو أكتر من 200,000 جنيه شهريًا (السنوي بيتحول لشهري قبل الفحص).
+- `salary_from` أكبر من `salary_to`، أو `salary_type` مش `gross`/`net`، أو `period` مش `monthly`/`annual`.
+- خانة فاضية من: المصدر، الشركة، المسمى، المدينة.
+
+```bash
+python3 scripts/validate_market.py data/market.csv
+```
+
 ## التحديث السنوي
 
 - **أول يناير:** تُعلن الهيئة القومية للتأمين الاجتماعي حدود أجر الاشتراك الجديدة. حدّث `YEARS` في `calc.js` وغيّر `limitsSource` إلى `official` للسنة الجديدة.
@@ -53,6 +97,11 @@ index.html      الصفحة والمحتوى والمصادر
 styles.css      التنسيق (فاتح، عربي RTL، خط IBM Plex Sans Arabic محلي)
 calc.js         قواعد السنوات ودوال الحساب (بلا اعتماديات)
 app.js          ربط الواجهة بالحساب
+market-data.js  قراءة data/market.csv وتجميع المسميات وحساب الوسيط
+data/market.csv عينة إعلانات الوظايف بأرقام المرتبات
+scripts/        مراجعة الملف قبل النشر
+.github/        الـworkflow اللي بيشغّل المراجعة
+market.js       عرض قسم «السوق» والرسم البياني
 tests/          اختبارات node:test
 fonts/          ملفات الخط (SIL Open Font License)
 ```
