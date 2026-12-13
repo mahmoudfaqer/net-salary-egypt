@@ -158,8 +158,9 @@ function renderChart(summary) {
     svg.append(svgEl('line', {
       x1: x(value), x2: x(value), y1: pad.top, y2: H - pad.bottom, class: 'chart-grid',
     }));
+    const anchor = value === 0 ? 'start' : (value >= xMax ? 'end' : 'middle');
     const label = svgEl('text', {
-      x: x(value), y: H - pad.bottom + 22, class: 'chart-tick', 'text-anchor': 'middle',
+      x: x(value), y: H - pad.bottom + 22, class: 'chart-tick', 'text-anchor': anchor,
     });
     label.textContent = nf0.format(value);
     svg.append(label);
