@@ -10,7 +10,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -134,7 +134,7 @@
     <h3 class="market-h3">من الإجمالي للصافي</h3>
     <figure class="chart-figure">
       <div class="chart-host" id="market-chart"></div>
-      <figcaption>الخط هو الحاسبة: صافي أي إجمالي بقواعد 2026. النقط هي سطور العينة اللي ذكرت الإجمالي. كل ما الإجمالي يعلى، الفرق بينه وبين الصافي بيكبر.</figcaption>
+      <figcaption>الخط الأحمر هو الحاسبة: صافي أي إجمالي بقواعد 2026. النقط هي سطور العينة اللي ذكرت الإجمالي. الخط المتقطع هو الإجمالي من غير أي خصم، والمسافة بينه وبين الأحمر هي اللي بيتخصم.</figcaption>
     </figure>
 
     <details class="market-table">
@@ -215,6 +215,6 @@
 
 </div>
 <script type="module" src="app.js"></script>
-<script type="module" src="market.js"></script>
+<script type="module" src="market.js?v=2"></script>
 </body>
 </html>

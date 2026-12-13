@@ -673,6 +673,12 @@ table.bands tr.zero td { color: var(--ink-2); }
   stroke-linecap: round;
 }
 
+.chart-ref {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 6;
+}
+
 .chart-dot {
   fill: var(--ink);
   fill-opacity: 0.72;

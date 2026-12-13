@@ -47,8 +47,8 @@ function renderStats(summary) {
   box.textContent = '';
 
   const dateText = summary.lastDate
-    ? new Date(summary.lastDate + 'T00:00:00').toLocaleDateString('ar-EG', {
-      day: 'numeric', month: 'long', year: 'numeric',
+    ? new Date(summary.lastDate + 'T00:00:00').toLocaleDateString('ar-EG-u-nu-latn', {
+      day: 'numeric', month: 'short', year: 'numeric',
     })
     : '—';
 
@@ -111,7 +111,7 @@ function renderChart(summary) {
 
   const W = 720;
   const H = 400;
-  const pad = { top: 24, right: 20, bottom: 52, left: 64 };
+  const pad = { top: 44, right: 22, bottom: 56, left: 76 };
 
   const maxGross = Math.max(40000, ...summary.points.map((p) => p.gross));
   const maxNet = Math.max(40000, ...summary.points.map((p) => p.net));
@@ -167,6 +167,12 @@ function renderChart(summary) {
     x1: pad.left, x2: pad.left, y1: pad.top, y2: H - pad.bottom, class: 'chart-axis',
   }));
 
+  // الخط اللي بيمثل الإجمالي من غير أي خصم
+  const refTop = Math.min(xMax, yMax);
+  svg.append(svgEl('line', {
+    x1: x(0), y1: y(0), x2: x(refTop), y2: y(refTop), class: 'chart-ref',
+  }));
+
   // منحنى الحاسبة
   let path = '';
   const samples = 80;
@@ -192,7 +198,13 @@ function renderChart(summary) {
     x: (pad.left + W - pad.right) / 2, y: H - 8, class: 'chart-label', 'text-anchor': 'middle',
   });
   xLabel.textContent = 'الراتب الإجمالي شهريًا (جنيه)';
-  const yLabel = svgEl('text', { x: pad.left, y: 14, class: 'chart-label', 'text-anchor': 'start' });
+  const yLabel = svgEl('text', {
+    x: 0,
+    y: 0,
+    class: 'chart-label',
+    'text-anchor': 'middle',
+    transform: 'translate(16 ' + (pad.top + H - pad.bottom) / 2 + ') rotate(-90)',
+  });
   yLabel.textContent = 'الصافي شهريًا (جنيه)';
   svg.append(xLabel, yLabel);
 
